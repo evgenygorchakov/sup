@@ -97,7 +97,7 @@ Use **Shift+Tab** at the prompt to cycle between normal, auto, and plan modes. P
 | `/plan-mode on` | Investigate the next task and propose a plan before executing it. |
 | `/auto-mode off` | Return to normal mode, with approval for edits and web requests. |
 | `/run-plan` | List saved plans; `/run-plan 1` executes the first one. |
-| `/skills` | List project skills; `/skills <name> <task>` loads one for a task. |
+| `/skills` | List project skills and their commands; use `/<name> <task>` to run one. |
 | `/search-provider` | Choose Ollama or SearxNG for web search. |
 | `/thinking` | Toggle thinking for Ollama models that support it. |
 | `/show-thinking` | Show or hide thinking text in the terminal. |
@@ -141,9 +141,7 @@ Read the diff and the affected code. Report concrete problems with file paths
 and explain how to reproduce them. Do not edit files during the review.
 ```
 
-Skills are discovered at startup. sup exposes their descriptions to the model and loads the full instructions on demand. You can also invoke this example with `/review` or `/skills review`.
-
-Set `USE_CLAUDE_SKILLS=true` to also load skills from your project's `.claude/skills/`. A skill in `.sup/skills/` takes precedence over one with the same name.
+Skills are discovered at startup. sup exposes their descriptions to the model and loads the full instructions on demand. You can also invoke this example with `/review` or `/review <task>`.
 
 ## Optional features
 

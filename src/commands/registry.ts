@@ -1,6 +1,6 @@
 import type { CommandEnv, CommandResult, SlashCommand } from './types.ts'
-import { skills } from '../skills/registry.ts'
-import { red } from '../utils/colors.ts'
+import { renderSkillContent, skills } from '../skills/registry.ts'
+import { gray, red } from '../utils/colors.ts'
 import { autoModeCommand } from './list/auto-mode.ts'
 import { clearCommand } from './list/clear.ts'
 import { clipboardCommand } from './list/clipboard.ts'
@@ -45,7 +45,17 @@ const skillCommands: SlashCommand[] = skills
     name: skill.name.toLowerCase(),
     description: skill.description,
     isSkill: true,
-    run: context => skillsCommand.run({ ...context, args: [skill.name, ...context.args] }),
+    run: (context) => {
+      const task = context.args.join(' ')
+      const instruction = task
+        ? `Apply this skill to the following task:\n${task}`
+        : 'Carry out this skill now, asking for missing details if the instructions require them.'
+
+      context.messages.push({ role: 'user', content: [renderSkillContent(skill), '', instruction].join('\n') })
+      console.warn(gray(`Loaded skill "${skill.name}"…`))
+
+      return { kind: 'run' }
+    },
   }))
 
 export const commands: SlashCommand[] = [...builtinCommands, ...skillCommands]

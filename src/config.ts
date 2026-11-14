@@ -14,7 +14,6 @@ export interface ConfigShape {
   LLAMACPP_HOST: string
   MODEL: string
   LANGUAGE: string
-  USE_CLAUDE_SKILLS: boolean
   USE_PLAN_MODE: boolean
   USE_AUTO_MODE: boolean
   USE_JOURNAL: boolean
@@ -67,7 +66,6 @@ export const Config: ConfigShape = {
   // Empty means: ask the provider at startup (see resolveStartupModel in index.ts).
   MODEL: getEnvString('MODEL', ''),
   LANGUAGE: getEnvString('LANGUAGE', ''),
-  USE_CLAUDE_SKILLS: getEnvBoolean('USE_CLAUDE_SKILLS', false),
   USE_PLAN_MODE: getEnvBoolean('USE_PLAN_MODE', false),
   USE_AUTO_MODE: getEnvBoolean('USE_AUTO_MODE', true),
   USE_JOURNAL: getEnvBoolean('USE_JOURNAL', false),
