@@ -10,6 +10,7 @@ import process, { stdin, stdout } from 'node:process'
 import { createInterface } from 'node:readline/promises'
 import { run } from './src/agent.ts'
 import { parseArgs } from './src/cli/args.ts'
+import { resolveStartupModel } from './src/cli/startup-model.ts'
 import { forgetLastClipboard } from './src/clipboard/pending.ts'
 import { commands, runSlashCommand } from './src/commands/registry.ts'
 import { Config } from './src/config.ts'
@@ -28,6 +29,7 @@ import { installImagePasteHandler } from './src/ui/interactive/image-paste.ts'
 import { installModeToggle } from './src/ui/interactive/mode-toggle.ts'
 import { DISABLE_BRACKETED_PASTE, ENABLE_BRACKETED_PASTE, getInputStream, readUserInput } from './src/ui/interactive/multiline-input.ts'
 import { createNoticeArea } from './src/ui/interactive/notice-area.ts'
+import { selectFromList } from './src/ui/interactive/select.ts'
 import { installSpeechEscape } from './src/ui/interactive/speech-escape.ts'
 import { installVoiceInput } from './src/ui/interactive/voice-input.ts'
 import { bold, brightGreen, cyan, gray, red, yellow } from './src/utils/colors.ts'
@@ -133,25 +135,19 @@ async function handleUserTurn(provider: ChatProvider, messages: Message[], readl
   }
 }
 
-/** With no MODEL configured, ask the provider which model to use. */
-async function resolveStartupModel(provider: ChatProvider): Promise<'configured' | 'auto' | null> {
-  if (Config.MODEL) {
-    const problem = await provider.checkConfiguredModel?.()
-    if (problem) {
-      console.error(red(problem))
-      return null
-    }
-    return 'configured'
+async function selectStartupModel(models: string[]): Promise<string | null> {
+  const wasRaw = stdin.isRaw
+  stdin.setRawMode(true)
+  try {
+    const selected = await selectFromList('Select model', models.map(label => ({ label })))
+    return selected === null ? null : models[selected]!
   }
-
-  const model = await provider.resolveDefaultModel()
-  if (!model) {
-    console.error(red(`No MODEL configured and ${Config.PROVIDER} at ${provider.host} did not report one. Set MODEL in your .env or make sure the server is running with a model available.`))
-    return null
+  finally {
+    stdin.setRawMode(wasRaw)
+    // selectFromList restores the session input pipe; main creates it after startup.
+    stdin.unpipe(getInputStream())
+    stdin.pause()
   }
-
-  Config.MODEL = model
-  return 'auto'
 }
 
 async function main() {
@@ -163,7 +159,7 @@ async function main() {
   }
   Config.PROVIDER = args.provider ?? Config.PROVIDER
   const provider = getProvider()
-  const modelSource = await resolveStartupModel(provider)
+  const modelSource = await resolveStartupModel(provider, stdin.isTTY && stdout.isTTY ? selectStartupModel : undefined)
   if (!modelSource) {
     process.exit(1)
   }
@@ -231,7 +227,7 @@ async function main() {
 
   const messages: Message[] = args.noSystemPrompt ? [] : [{ role: 'system', content: buildSystemMessageContent() }]
 
-  console.warn(gray(`Provider: ${Config.PROVIDER}${Config.PROVIDER === 'llamacpp' ? '' : ` · Model: ${Config.MODEL}${modelSource === 'auto' ? ' (auto)' : ''}`}`))
+  console.warn(gray(`Provider: ${Config.PROVIDER} · Model: ${Config.MODEL}${modelSource === 'auto' ? ' (auto)' : ''}`))
   if (args.noSystemPrompt) {
     console.warn(yellow('⚠  --no-system-prompt: running without a system prompt (tools stay available).'))
   }
@@ -344,6 +340,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error)
+  console.error(red(error instanceof Error ? error.message : String(error)))
   process.exit(1)
 })

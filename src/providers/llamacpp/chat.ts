@@ -7,8 +7,8 @@ import { reportContextUsage } from '../context-usage.ts'
 import { requestTimeoutError, startIdleTimeout } from '../idle-timeout.ts'
 import { createLoopGuard } from '../loop-guard.ts'
 import { parseJsonObject, readResponseLines } from '../stream-lines.ts'
+import { request } from './client.ts'
 
-const LLAMACPP_HOST = Config.LLAMACPP_HOST
 const REQUEST_IDLE_TIMEOUT_MS = Config.REQUEST_TIMEOUT_MS
 const REQUEST_FIRST_TOKEN_TIMEOUT_MS = Config.REQUEST_FIRST_TOKEN_TIMEOUT_MS
 
@@ -26,16 +26,12 @@ export async function chat(messages: Message[], options: ChatOptions = {}): Prom
   const signal = userSignal ? AbortSignal.any([idle.signal, userSignal]) : idle.signal
 
   try {
-    const response = await fetch(`${LLAMACPP_HOST}/v1/chat/completions`, {
+    const response = await request('v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(buildRequestBody(messages, shouldStream, tools)),
       signal,
     })
-
-    if (!response.ok) {
-      throw new Error(`llama.cpp HTTP ${response.status}: ${await response.text()}`)
-    }
 
     return shouldStream
       ? await readStreamingResponse(response, onStreamPart!, idle.refresh)

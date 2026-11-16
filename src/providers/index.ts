@@ -1,9 +1,8 @@
 import type { ChatProvider } from './types.ts'
 import { Config } from '../config.ts'
 import { llamacpp } from './llamacpp/index.ts'
-import { ollama } from './ollama/index.ts'
 
-const providersByName: Record<string, ChatProvider> = { ollama, llamacpp }
+const providersByName: Record<string, ChatProvider> = { llamacpp }
 
 export const providerNames = Object.keys(providersByName)
 

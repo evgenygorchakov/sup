@@ -79,6 +79,6 @@ async function run(context: CommandContext): Promise<CommandResult> {
 
 export const searchProviderCommand: SlashCommand = {
   name: 'search-provider',
-  description: 'Switch where web_search goes: /search-provider opens a menu, or /search-provider <name>.',
+  description: 'Show web search providers and their configuration: /search-provider opens a menu, or /search-provider <name>.',
   run,
 }

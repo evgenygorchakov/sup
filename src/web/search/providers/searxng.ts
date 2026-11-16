@@ -19,7 +19,7 @@ function searchEndpoint(): URL {
   const host = Config.WEB_SEARCH_HOST.trim()
 
   if (host.length === 0) {
-    throw new Error('WEB_SEARCH_HOST is empty, and WEB_SEARCH_PROVIDER=searxng needs an instance to query. Set WEB_SEARCH_HOST=http://localhost:8888 (or any SearxNG address).')
+    throw new Error('WEB_SEARCH_HOST is empty. Set WEB_SEARCH_HOST=http://localhost:8888 (or any SearxNG address) to enable web search.')
   }
 
   try {

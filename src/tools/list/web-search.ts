@@ -16,7 +16,7 @@ export const webSearch: Tool = {
     type: 'function',
     function: {
       name: 'web_search',
-      description: 'Searches the web and returns a numbered list of titles and URLs — no page text at all, so the answer is never in this reply itself. USE WHEN: you need a fresh fact from the internet and the exact URL is unknown (e.g. latest library versions, recent events, current docs). Pick the results that look right and read them with fetch_url. Narrow the search to official docs with allowedDomains, or drop known-noisy sites with blockedDomains. DO NOT USE FOR: questions you can already answer from the conversation, or when a URL is already known (use fetch_url directly). EXAMPLE: {"query": "ollama tool calling format 2026"} or {"query": "asyncio task groups", "allowedDomains": ["docs.python.org"]}.',
+      description: 'Searches the web and returns a numbered list of titles and URLs — no page text at all, so the answer is never in this reply itself. USE WHEN: you need a fresh fact from the internet and the exact URL is unknown (e.g. latest library versions, recent events, current docs). Pick the results that look right and read them with fetch_url. Narrow the search to official docs with allowedDomains, or drop known-noisy sites with blockedDomains. DO NOT USE FOR: questions you can already answer from the conversation, or when a URL is already known (use fetch_url directly). EXAMPLE: {"query": "llama.cpp tool calling format"} or {"query": "asyncio task groups", "allowedDomains": ["docs.python.org"]}.',
       parameters: {
         type: 'object',
         properties: {

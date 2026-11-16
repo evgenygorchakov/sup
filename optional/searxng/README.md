@@ -1,9 +1,8 @@
 # optional/searxng — поиск без ключа
 
-`web_search` по умолчанию ходит в `ollama.com/api/web_search` и требует `OLLAMA_API_KEY`.
-Свой инстанс SearxNG заменяет его целиком: ключ не нужен, аккаунта и часового лимита нет,
-выдача та же — заголовки и URL. Запросы инстанс всё равно раздаёт поисковым движкам, но от
-вашего имени и без посредника. Docker в WSL2, все команды от обычного пользователя.
+`web_search` использует SearxNG: укажите адрес своего инстанса в `WEB_SEARCH_HOST`.
+API-ключ не нужен, выдача — заголовки и URL. Инстанс отправляет запросы поисковым
+движкам. Ниже — установка через Docker в WSL2, все команды от обычного пользователя.
 
 ```sh
 mkdir -p ~/.config/searxng
@@ -31,17 +30,15 @@ curl -s "http://localhost:8888/search?q=nodejs&format=json" -o /dev/null -w '%{h
 | `server: secret_key` | свой у каждого инстанса; в репозитории лежит заглушка, замените |
 
 `sup` берёт адрес из `WEB_SEARCH_HOST`, поэтому проверка приватных адресов к нему не
-применяется — как и к `OLLAMA_HOST`:
+применяется — как и к `LLAMACPP_HOST`:
 
 ```sh
 WEB_SEARCH_PROVIDER=searxng
 WEB_SEARCH_HOST=http://localhost:8888
 ```
 
-Внутри сессии провайдера переключает `/search-provider` — он меняет только имя провайдера,
-`WEB_SEARCH_HOST` остаётся из `.env`, так что адрес инстанса имеет смысл держать там всегда:
-тогда `/search-provider searxng` работает сразу. `WEB_SEARCH_HOST` читает только `searxng` —
-у `ollama` адрес зашит в провайдере.
+SearxNG выбран по умолчанию. `/search-provider` показывает провайдера и состояние
+настройки. Адрес инстанса задаётся через `WEB_SEARCH_HOST` в `.env` или окружении.
 
 Ошибки инстанса доезжают до модели текстом: `SearxNG at http://localhost:8888/search returned
 HTTP 403 … The instance answers json only when its settings.yml has search: formats: [html, json].`

@@ -11,9 +11,9 @@ export interface ChatProvider {
   initializeContextWindow: () => Promise<void>
   getContextWindowTokenLimit: () => number | null
   listInstalledModels: () => Promise<ModelListResult>
-  /** Model to use when MODEL is not configured; null when the server cannot be asked. */
+  /** Model to use when MODEL is not configured; null when selection is needed or no model is available. */
   resolveDefaultModel: () => Promise<string | null>
   /** Startup check of a configured MODEL; returns why it cannot serve requests, or null when it can.
-   *  Absent on providers that ignore MODEL. */
+   *  Optional for providers without model validation. */
   checkConfiguredModel?: () => Promise<string | null>
 }

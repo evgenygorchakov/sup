@@ -1,11 +1,11 @@
 # sup
 
-A terminal coding agent for models you run through [Ollama](https://ollama.com) or [llama.cpp](https://github.com/ggml-org/llama.cpp). Ask it to explore a codebase, edit files, or run tests without leaving your terminal. Inspired by Claude Code, with local inference and no runtime npm dependencies.
+A terminal coding agent for models you run through [Llama App](https://llama.app) or [llama.cpp](https://github.com/ggml-org/llama.cpp). Ask it to explore a codebase, edit files, or run tests without leaving your terminal. Inspired by Claude Code, with local inference and no runtime npm dependencies.
 
-- **Your models.** Connect to either backend, pick a model from the server, and switch models during a session.
+- **Your models.** Connect to your backend, pick a model from the server, and switch models during a session.
 - **Your workflow.** Work interactively, review a plan before execution, or let auto mode approve edits as the agent works.
 - **Project context.** Load `AGENTS.md` and reusable skills from your project. Save sessions locally and resume them later.
-- **Beyond code.** Read web pages, search through Ollama or SearxNG, and attach images for vision models. Local dictation and spoken answers are optional.
+- **Beyond code.** Read web pages, search through SearxNG, and attach images for vision models. Local dictation and spoken answers are optional.
 
 ```sh
 cd your-project
@@ -25,8 +25,8 @@ You need **Node.js 22.18+**, npm, Git, and a model that supports tool calling. T
 
 Choose one backend:
 
-- **Ollama:** install [Ollama](https://ollama.com), start it with `ollama serve` if it is not already running, and run `ollama pull <model>` in another terminal. Replace `<model>` with the tool-capable model you want to use.
-- **llama.cpp:** install [llama.cpp](https://github.com/ggml-org/llama.cpp) and start your GGUF model with `llama-server -m /path/to/model.gguf --jinja`. Replace the path with your model file and keep the server running.
+- **Llama App (Windows or macOS):** install [Llama App](https://llama.app), open it, and download a model. The app manages its own server on port `9931`.
+- **llama.cpp (including native Linux/Fedora):** install [llama.cpp](https://github.com/ggml-org/llama.cpp) and start your GGUF model with `llama serve -m /path/to/model.gguf --jinja --port 8080`. The standalone `llama-server` command works too. Replace the path with your model file and keep the server running. To serve multiple cached models on demand, use `llama serve --port 8080` without a model argument.
 
 ### 2. Install sup
 
@@ -41,12 +41,18 @@ The CLI runs its TypeScript source directly, so there is no build step. `npm lin
 
 Edit `.env` in the **sup checkout** to match your backend:
 
-| Backend | `PROVIDER` | Server setting and default |
+| Backend | `PROVIDER` | Server setting |
 | --- | --- | --- |
-| Ollama | `ollama` | `OLLAMA_HOST=http://127.0.0.1:11434` |
-| llama.cpp | `llamacpp` | `LLAMACPP_HOST=http://127.0.0.1:8080` |
+| Llama App | `llamacpp` | `LLAMACPP_HOST=http://127.0.0.1:9931` |
+| llama.cpp CLI (command above) | `llamacpp` | `LLAMACPP_HOST=http://127.0.0.1:8080` |
 
-Leave `MODEL` empty to use the most recently pulled Ollama model or the model reported by llama.cpp. Set `MODEL` explicitly if you want a particular one. No API key is needed for local inference.
+Llama App and the CLI use the same provider and API. The address is configured per installation; sup connects over HTTP and does not start either server. `LLAMACPP_HOST` is the server root, without `/v1`; its default remains `http://127.0.0.1:8080` for existing installations. Current `llama serve` defaults to port `9931` when `--port` is omitted.
+
+Leave `MODEL` empty to let sup choose the only loaded model, then the only available model; otherwise it opens a selection menu. For scripts without an interactive terminal, set `MODEL` explicitly when several models are available. `/model` switches models during a session. The server loads the selected model on the first request if autoload is enabled; otherwise load it in the app or server first.
+
+For servers started with authentication, set `LLAMACPP_API_KEY` to the server's API key. Leave it empty when authentication is disabled. sup reads the selected model's effective context size without loading it just to inspect metadata, then refreshes the limit after replies. `CONTEXT_WINDOW_TOKEN_LIMIT` can cap that limit; model metadata's advertised maximum is not treated as the allocated context.
+
+When sup and the server run in different environments or on different machines, use an address reachable from sup. For example, Windows localhost is not Linux localhost under WSL's NAT networking; configure networking separately. Native Fedora with a local `llama serve` uses the local address directly. No WSL-specific connection logic is required.
 
 ### 3. Open your project
 
@@ -72,7 +78,7 @@ The main settings are:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `PROVIDER` | `ollama` | Model backend: `ollama` or `llamacpp`. |
+| `PROVIDER` | `llamacpp` | Model backend for Llama App and llama.cpp. |
 | `MODEL` | Auto-detected | Model to use at startup. |
 | `LANGUAGE` | User's language | Language requested in the system prompt. |
 | `USE_AUTO_MODE` | `true` | Approve file edits and web requests automatically. |
@@ -83,7 +89,7 @@ The main settings are:
 
 See [`.env.example`](.env.example) for all settings, including context limits, timeouts, streaming, and loop detection. Slash commands change the current session without rewriting `.env`.
 
-Use `sup --llama` or `sup --provider llamacpp` to select llama.cpp for one run; `sup --provider ollama` selects Ollama.
+`sup` uses llama.cpp by default. `sup --llama` and `sup --provider llamacpp` also select this backend.
 
 ---
 
@@ -98,13 +104,14 @@ Use **Shift+Tab** at the prompt to cycle between normal, auto, and plan modes. P
 | `/auto-mode off` | Return to normal mode, with approval for edits and web requests. |
 | `/run-plan` | List saved plans; `/run-plan 1` executes the first one. |
 | `/skills` | List project skills and their commands; use `/<name> <task>` to run one. |
-| `/search-provider` | Choose Ollama or SearxNG for web search. |
-| `/thinking` | Toggle thinking for Ollama models that support it. |
+| `/search-provider` | Show the SearxNG search provider and its configuration status. |
 | `/show-thinking` | Show or hide thinking text in the terminal. |
 | `/temp` | Set temperature, or use `/temp default` to leave it to the model/server. |
 | `/verbose` | Toggle full tool output. |
 | `/clear` | Clear conversation history. |
 | `/help`, `/exit` | Show all commands or quit. |
+
+Configure model thinking in Llama App or when launching your llama.cpp server. `/show-thinking` only controls whether its text appears in the terminal.
 
 ### Review a plan
 
@@ -149,13 +156,13 @@ These features need additional services or credentials:
 
 | Feature | Setup |
 | --- | --- |
-| **Web search** | The default search provider calls Ollama's hosted API and requires `OLLAMA_API_KEY`. For SearxNG, set `WEB_SEARCH_PROVIDER=searxng` and `WEB_SEARCH_HOST`; see the [SearxNG setup guide](optional/searxng/README.md). |
+| **Web search** | Set `WEB_SEARCH_HOST` to your SearxNG instance. No API key is needed; see the [SearxNG setup guide](optional/searxng/README.md). |
 | **Dictation** | Install the local Whisper service, enable `USE_STT=true`, and press **Ctrl+G** to record. Press Enter to send, Ctrl+G again to insert the text, or Esc to cancel. |
 | **Spoken answers** | Install the local Silero service and enable `USE_TTS=true`. Use `/tts` to toggle speech during a session. |
 
 The [optional features overview](optional/README.md) links to the service instructions. The [voice setup guide](optional/voice/README.md) is in Russian and targets Fedora 42 in WSL2.
 
-Model inference can stay local while web tools make network requests: search queries go to the selected search service, and `fetch_url` retrieves public web pages without a search API key.
+Model inference can stay local while web tools make network requests: search queries go to your SearxNG instance, and `fetch_url` retrieves public web pages without a search API key.
 
 ## Permissions
 

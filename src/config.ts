@@ -1,7 +1,6 @@
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getEnvBoolean, getEnvNumber, getEnvString, getOptionalEnvNumber, getOptionalEnvNumberInRange, loadEnvFile } from './utils/env.ts'
-import { normalizeOllamaHost } from './utils/ollama-host.ts'
 
 const installDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -9,9 +8,8 @@ loadEnvFile(resolve(installDir, '.env'))
 
 export interface ConfigShape {
   PROVIDER: string
-  OLLAMA_HOST: string
-  OLLAMA_USE_THINKING: boolean
   LLAMACPP_HOST: string
+  LLAMACPP_API_KEY: string
   MODEL: string
   LANGUAGE: string
   USE_PLAN_MODE: boolean
@@ -59,10 +57,9 @@ export interface ConfigShape {
 }
 
 export const Config: ConfigShape = {
-  PROVIDER: getEnvString('PROVIDER', 'ollama'),
-  OLLAMA_HOST: normalizeOllamaHost(getEnvString('OLLAMA_HOST', '127.0.0.1')),
-  OLLAMA_USE_THINKING: getEnvBoolean('OLLAMA_USE_THINKING', true),
+  PROVIDER: getEnvString('PROVIDER', 'llamacpp'),
   LLAMACPP_HOST: getEnvString('LLAMACPP_HOST', 'http://127.0.0.1:8080'),
+  LLAMACPP_API_KEY: getEnvString('LLAMACPP_API_KEY', ''),
   // Empty means: ask the provider at startup (see resolveStartupModel in index.ts).
   MODEL: getEnvString('MODEL', ''),
   LANGUAGE: getEnvString('LANGUAGE', ''),
@@ -93,7 +90,7 @@ export const Config: ConfigShape = {
   USE_DICTATION_CLIPBOARD: getEnvBoolean('USE_DICTATION_CLIPBOARD', true),
   CLIPBOARD_MAX_CHARS: getEnvNumber('CLIPBOARD_MAX_CHARS', 20_000),
   VERBOSE_TOOL_OUTPUT: getEnvBoolean('VERBOSE_TOOL_OUTPUT', false),
-  WEB_SEARCH_PROVIDER: getEnvString('WEB_SEARCH_PROVIDER', 'ollama'),
+  WEB_SEARCH_PROVIDER: getEnvString('WEB_SEARCH_PROVIDER', 'searxng'),
   WEB_SEARCH_HOST: getEnvString('WEB_SEARCH_HOST', ''),
   WEB_SEARCH_MAX_RESULTS: getEnvNumber('WEB_SEARCH_MAX_RESULTS', 10),
   WEB_SEARCH_RESULT_CHARS: getEnvNumber('WEB_SEARCH_RESULT_CHARS', 0),

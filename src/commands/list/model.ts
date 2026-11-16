@@ -6,12 +6,8 @@ import { getProvider } from '../../providers/index.ts'
 import { selectFromList } from '../../ui/interactive/select.ts'
 import { bold, brightGreen, gray, red } from '../../utils/colors.ts'
 
-function normalizeModelName(name: string): string {
-  return name.includes(':') ? name : `${name}:latest`
-}
-
 function isCurrentModel(model: string): boolean {
-  return normalizeModelName(model) === normalizeModelName(Config.MODEL)
+  return model === Config.MODEL
 }
 
 async function loadInstalledModels(): Promise<string[] | null> {

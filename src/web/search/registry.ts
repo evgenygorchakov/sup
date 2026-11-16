@@ -1,9 +1,8 @@
 import type { SearchProvider } from './types.ts'
 import { Config } from '../../config.ts'
-import { ollama } from './providers/ollama.ts'
 import { searxng } from './providers/searxng.ts'
 
-const providersByName: Record<string, SearchProvider> = { ollama, searxng }
+const providersByName: Record<string, SearchProvider> = { searxng }
 
 export const searchProviderNames = Object.keys(providersByName)
 
