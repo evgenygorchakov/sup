@@ -25,6 +25,7 @@ import { buildSkillsPromptSection, skills } from './src/skills/registry.ts'
 import { buildSystemMessageContent, setSystemPromptExtras } from './src/system-prompt.ts'
 import { isSkipPermissionsActive, setSkipPermissions } from './src/tools/skip-permissions.ts'
 import { createSlashCompleter, installCommandHints } from './src/ui/interactive/command-hints.ts'
+import { completeFileMention } from './src/ui/interactive/file-completion.ts'
 import { installImagePasteHandler } from './src/ui/interactive/image-paste.ts'
 import { installModeToggle } from './src/ui/interactive/mode-toggle.ts'
 import { DISABLE_BRACKETED_PASTE, ENABLE_BRACKETED_PASTE, getInputStream, readUserInput } from './src/ui/interactive/multiline-input.ts'
@@ -168,7 +169,13 @@ async function main() {
   const interactive = Boolean(stdin.isTTY)
   const inputStream = getInputStream()
   stdin.pipe(inputStream)
-  const readline = createInterface({ input: inputStream, output: stdout, terminal: interactive, completer: createSlashCompleter(commands) })
+  const completeCommand = createSlashCompleter(commands)
+  const readline = createInterface({
+    input: inputStream,
+    output: stdout,
+    terminal: interactive,
+    completer: line => line.startsWith('/') ? completeCommand(line) : completeFileMention(line),
+  })
 
   if (interactive) {
     stdin.setRawMode(true)
@@ -269,7 +276,7 @@ async function main() {
   }
 
   const hints = [
-    interactive ? 'Shift+Tab cycles modes.' : '',
+    interactive ? '@path attaches a file (Tab to complete). Shift+Tab cycles modes.' : '',
     interactive && Config.USE_STT ? '🎤 Ctrl+G to dictate.' : '',
   ].filter(Boolean)
   if (hints.length > 0) {

@@ -4,7 +4,9 @@ import { readFile, stat } from 'node:fs/promises'
 import { normalizePath, removeTokenWithSurroundingSpaces, stripFileUri, unquote } from '../files/paths.ts'
 
 const IMAGE_EXTENSION_PATTERN = /\.(?:png|jpe?g|gif|webp|bmp)$/i
-const INLINE_IMAGE_PATH_PATTERN = /"[^"]+\.(?:png|jpe?g|gif|webp|bmp)"|'[^']+\.(?:png|jpe?g|gif|webp|bmp)'|\S+\.(?:png|jpe?g|gif|webp|bmp)\b/gi
+export const QUOTED_IMAGE_PATH_PATTERN = /"[^"]+\.(?:png|jpe?g|gif|webp|bmp)"|'[^']+\.(?:png|jpe?g|gif|webp|bmp)'/i
+const UNQUOTED_IMAGE_PATH_PATTERN = /\S+\.(?:png|jpe?g|gif|webp|bmp)\b/i
+const INLINE_IMAGE_PATH_PATTERN = new RegExp(`${QUOTED_IMAGE_PATH_PATTERN.source}|${UNQUOTED_IMAGE_PATH_PATTERN.source}`, 'gi')
 
 function detectMimeType(bytes: Buffer, path: string): string {
   if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {

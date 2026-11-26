@@ -130,6 +130,12 @@ sup --resume=<run-id>    # Use a directory name from .sup/runs/.
 
 Journaling must also be enabled when resuming. It is off by default.
 
+### Attach a text file
+
+Type `Compare @src/images/pending.ts and @src/clipboard/pending.ts` to include both files in the message. Paths start in the directory where you launched sup. Press **Tab** to complete a path and **Tab** twice to list matching entries. For spaces, use double quotes, as in `Summarize @"notes/meeting notes.md"`.
+
+Attachments accept UTF-8 text up to 200,000 bytes in total per message. For larger files, give the agent the path and ask it to use `read_file`.
+
 ### Attach an image
 
 Include an image path in your message, such as `Explain the error in ./screenshot.png`, or press **Ctrl+V** to attach a clipboard image. Use a vision-capable model. Clipboard capture uses Windows PowerShell in WSL, `pngpaste` on macOS, or `wl-paste` / `xclip` on Linux.
